@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+
+dist/
+build/
+
+client-old/
+
+.DS_Store
+Thumbs.db
+server/server-backup.js
