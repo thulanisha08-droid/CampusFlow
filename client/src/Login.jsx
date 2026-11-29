@@ -94,7 +94,15 @@ function Login({ onLoginSuccess, onShowSignup }) {
           </div>
 
           <div className="cf-login-feature">
-            <div className="cf-login-feature-icon">✦</div>
+            <div className="cf-login-feature-icon" aria-hidden="true">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+    <circle cx="9" cy="8" r="3" stroke="currentColor" strokeWidth="1.8"/>
+    <path d="M3.5 19c.4-3 2.2-4.8 5.5-4.8s5.1 1.8 5.5 4.8"
+      stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+    <path d="M16 5.5a2.7 2.7 0 0 1 0 5.2M16.5 14.5c2.2.5 3.4 2 3.8 4.5"
+      stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+  </svg>
+</div>
             <div>
               <strong>Collaborate effectively</strong>
               <p>Connect with your team and supervisors.</p>

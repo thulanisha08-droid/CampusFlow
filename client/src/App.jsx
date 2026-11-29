@@ -90,7 +90,7 @@ const [userFormData, setUserFormData] = useState({
   role: "Supervisor",
 });
 
-const [editingUserId, setEditingUserId] = useState(null);
+
 
 
 
@@ -155,53 +155,53 @@ const fetchProjects = () => {
   // ==================================================
   // GET ALL FEEDBACK
   // ==================================================
-const fetchFeedback = async () => {
+const fetchFeedback = () => {
     const token = localStorage.getItem("campusflowToken");
 
-    setFeedbackLoading(true);
-    setFeedbackError("");
-
-    try {
-        if (!token) {
-            throw new Error("Please log in to view feedback.");
-        }
-
-        const response = await fetch(
-            "http://localhost:5000/api/feedback",
-            {
-                method: "GET",
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
+    const feedbackRequest = token
+        ? fetch("http://localhost:5000/api/feedback", {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${token}`
             }
+        })
+        : Promise.reject(
+            new Error("Please log in to view feedback.")
         );
 
-        const data = await response.json();
+    feedbackRequest
+        .then((response) => {
+            if (!response.ok) {
+                return response.json().then((data) => {
+                    throw new Error(
+                        data.message || "Failed to fetch feedback."
+                    );
+                });
+            }
 
-        if (!response.ok) {
-            throw new Error(
-                data.message || "Failed to fetch feedback."
+            return response.json();
+        })
+        .then((data) => {
+            if (!Array.isArray(data)) {
+                throw new Error(
+                    "Invalid feedback response from server."
+                );
+            }
+
+            setFeedback(data);
+            setFeedbackError("");
+        })
+        .catch((error) => {
+            console.error("Error fetching feedback:", error);
+            setFeedback([]);
+            setFeedbackError(
+                error.message || "Unable to load feedback."
             );
-        }
-
-        if (!Array.isArray(data)) {
-            throw new Error("Invalid feedback response from server.");
-        }
-
-        setFeedback(data);
-
-    } catch (error) {
-        console.error("Error fetching feedback:", error);
-        setFeedback([]);
-        setFeedbackError(
-            error.message || "Unable to load feedback."
-        );
-
-    } finally {
-        setFeedbackLoading(false);
-    }
+        })
+        .finally(() => {
+            setFeedbackLoading(false);
+        });
 };
-
 
 // ==================================================
 // GET ALL USERS (ADMIN ONLY)
@@ -1099,7 +1099,31 @@ if (!loggedInUser) {
           <h2>Welcome back, {loggedInUser.name}!</h2>
           <p>Here's an overview of your academic projects and tasks.</p>
         </div>
-        <div className="cf-welcome-icon" aria-hidden="true">✦</div>
+        <div className="cf-welcome-icon" aria-hidden="true">
+  <svg
+    viewBox="0 0 48 48"
+    width="58"
+    height="58"
+    fill="none"
+  >
+    <rect
+      x="9" y="6" width="30" height="25" rx="3"
+      stroke="currentColor" strokeWidth="2.5"
+    />
+    <path
+      d="M5 36h38l-3 5H8z"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M20 36h8"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+    />
+  </svg>
+</div>
       </div>
 
       <div className="cf-stat-grid">
@@ -2094,10 +2118,11 @@ const renderTasks = () => (
     className={activePage === "users" ? "cf-nav-item active" : "cf-nav-item"}
     onClick={() => setActivePage("users")}
   >
-    <span className="cf-nav-icon">♙</span>
+    
+<span className="cf-nav-icon">♙</span>
     User Management
   </button>
-)}</nav><div className="cf-sidebar-bottom"><div className="cf-sidebar-help"><span>✦</span><strong>Stay organized</strong><small>Manage your academic work in one place.</small></div><div className="cf-sidebar-user"><div className="cf-avatar">{initials(loggedInUser.name)}</div><div className="cf-user-details"><strong>{loggedInUser.name}</strong><small>{loggedInUser.role}</small></div><button className="cf-logout-button" title="Log out" onClick={logout}>↪</button></div></div></aside>
+)}</nav><div className="cf-sidebar-bottom"><div className="cf-sidebar-help"><span className="cf-sidebar-calendar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><rect x="3" y="5" width="18" height="16" rx="2.5" stroke="currentColor" strokeWidth="1.8"/><path d="M7 3v4M17 3v4M3 10h18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/><path d="m8 15 2 2 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></span><strong>Stay organized</strong><small>Manage your academic work in one place.</small></div><div className="cf-sidebar-user"><div className="cf-avatar">{initials(loggedInUser.name)}</div><div className="cf-user-details"><strong>{loggedInUser.name}</strong><small>{loggedInUser.role}</small></div><button className="cf-logout-button" title="Log out" onClick={logout}>↪</button></div></div></aside>
       <main className="cf-main"><header className="cf-topbar"><div><span className="cf-topbar-overline">CAMPUSFLOW / WORKSPACE</span><h1>{pageTitles[activePage]}</h1></div><div className="cf-topbar-user"><div className="cf-avatar cf-avatar-small">{initials(loggedInUser.name)}</div><div><strong>{loggedInUser.name}</strong><small>{loggedInUser.email}</small></div></div></header><div className="cf-main-inner">{activePage === "dashboard" && renderDashboard()}{activePage === "projects" && renderProjects()}
         {activePage === "tasks" && renderTasks()}{activePage === "feedback" && renderFeedback()}{activePage === "users" &&
   loggedInUser.role === "Admin" &&
@@ -2105,5 +2130,6 @@ const renderTasks = () => (
     </div>
   );
 }
+
 
 export default App;

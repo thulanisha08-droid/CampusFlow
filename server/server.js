@@ -1990,6 +1990,26 @@ app.put(
                 });
             }
 
+            // Supervisor must still be assigned to the feedback project
+if (req.user.role === "Supervisor") {
+    if (!ObjectId.isValid(existingFeedback.projectId)) {
+        return res.status(403).json({
+            message: "Invalid project ID linked to feedback."
+        });
+    }
+
+    const assignedProject = await projectsCollection.findOne({
+        _id: new ObjectId(existingFeedback.projectId),
+        supervisorId: req.user.userId
+    });
+
+    if (!assignedProject) {
+        return res.status(403).json({
+            message: "You are not authorised to update feedback for this project."
+        });
+    }
+}
+
             // Update only the comment and rating
             await feedbackCollection.updateOne(
                 {
