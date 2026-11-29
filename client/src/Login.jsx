@@ -1,6 +1,7 @@
+import "./App.css";
 import { useState } from "react";
 
-function Login({ onLoginSuccess }) {
+function Login({ onLoginSuccess, onShowSignup }) {
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -8,6 +9,7 @@ function Login({ onLoginSuccess }) {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (event) => {
     setFormData({
@@ -18,7 +20,6 @@ function Login({ onLoginSuccess }) {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-
     setLoading(true);
     setError("");
 
@@ -42,83 +43,146 @@ function Login({ onLoginSuccess }) {
         return;
       }
 
-      // Save JWT token
       localStorage.setItem("campusflowToken", data.token);
-
-      // Save logged-in user information
       localStorage.setItem(
         "campusflowUser",
         JSON.stringify(data.user)
       );
 
-      // Tell App.jsx that login was successful
       onLoginSuccess(data.user);
-
     } catch (error) {
       console.error(error);
-      setError(
-        "Unable to connect to CampusFlow backend."
-      );
+      setError("Unable to connect to CampusFlow backend.");
     }
 
     setLoading(false);
   };
 
   return (
-    <div>
-      <h1>CampusFlow</h1>
-
-      <p>
-        Smart Academic Project Management System
-      </p>
-
-      <hr />
-
-      <h2>Login</h2>
-
-      {error && (
-        <p>
-          <strong>{error}</strong>
-        </p>
-      )}
-
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label>Email</label>
-          <br />
-
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            placeholder="Enter your email"
-            required
-          />
+    <div className="cf-login-page">
+      <div className="cf-login-left">
+        <div className="cf-login-brand">
+          <div className="cf-login-logo">C</div>
+          <div>
+            <h2>CampusFlow</h2>
+            <p>Academic Workspace</p>
+          </div>
         </div>
 
-        <br />
+        <div className="cf-login-hero">
+          <span className="cf-login-tag">YOUR ACADEMIC JOURNEY</span>
+          <h1>Plan smarter.<br />Work better.<br /><span>Achieve more.</span></h1>
+          <p>
+            Manage your academic projects, collaborate with your
+            team and stay organized throughout your journey.
+          </p>
 
-        <div>
-          <label>Password</label>
-          <br />
+          <div className="cf-login-feature">
+            <div className="cf-login-feature-icon">✓</div>
+            <div>
+              <strong>Organize your projects</strong>
+              <p>Keep your academic work in one place.</p>
+            </div>
+          </div>
 
-          <input
-            type="password"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-            placeholder="Enter your password"
-            required
-          />
+          <div className="cf-login-feature">
+            <div className="cf-login-feature-icon">↗</div>
+            <div>
+              <strong>Track your progress</strong>
+              <p>Monitor tasks and project milestones.</p>
+            </div>
+          </div>
+
+          <div className="cf-login-feature">
+            <div className="cf-login-feature-icon">✦</div>
+            <div>
+              <strong>Collaborate effectively</strong>
+              <p>Connect with your team and supervisors.</p>
+            </div>
+          </div>
         </div>
 
-        <br />
+        <div className="cf-login-footer">
+          © 2026 CampusFlow · Academic Project Management
+        </div>
+      </div>
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Logging in..." : "Login"}
-        </button>
-      </form>
+      <div className="cf-login-right">
+        <div className="cf-login-card">
+          <div className="cf-login-mobile-brand">
+            <div className="cf-login-logo">C</div>
+            <span>CampusFlow</span>
+          </div>
+
+          <span className="cf-login-welcome">WELCOME BACK</span>
+          <h1>Sign in to your account</h1>
+          <p className="cf-login-subtitle">
+            Enter your credentials to access your workspace.
+          </p>
+
+          {error && (
+            <div className="cf-login-error">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit}>
+            <div className="cf-login-input-group">
+              <label>Email Address</label>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="Enter your email address"
+                required
+              />
+            </div>
+
+            <div className="cf-login-input-group">
+              <label>Password</label>
+              <div className="cf-login-password">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  placeholder="Enter your password"
+                  required
+                />
+                <button
+                  type="button"
+                  className="cf-login-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="cf-login-submit"
+              disabled={loading}
+            >
+              {loading ? "Signing in..." : "Sign In"}
+              {!loading && <span>→</span>}
+            </button>
+          </form>
+
+          <div className="cf-login-signup">
+              Don't have an account?{" "}
+            <button type="button" onClick={onShowSignup}>
+              Create account
+            </button>
+          </div>
+
+          <div className="cf-login-security">
+            <span>🔒</span>
+            Secure access to your academic workspace
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+
 name: CampusFlow CI/CD
 
 on:
@@ -9,6 +10,21 @@ on:
 jobs:
   build-and-validate:
     runs-on: ubuntu-latest
+
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017/CampusFlowDB
+      JWT_SECRET: campusflow-ci-only-secret
 
     steps:
       - name: Checkout repository
@@ -34,6 +50,28 @@ jobs:
       - name: Install backend dependencies
         working-directory: server
         run: npm ci
+
+      - name: Start backend server
+        working-directory: server
+        run: npm start > backend.log 2>&1 &
+
+      - name: Wait for backend server
+        run: |
+          for attempt in {1..30}; do
+            if curl --fail --silent http://localhost:5000/ > /dev/null; then
+              echo "Backend server is ready."
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "Backend server failed to start."
+          cat server/backend.log
+          exit 1
+
+      - name: Run automated backend tests
+        working-directory: server
+        run: npm test
 
       - name: Build backend Docker image
         run: docker build -t campusflow-backend ./server
