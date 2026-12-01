@@ -4,6 +4,12 @@ const { MongoClient, ObjectId } = require("mongodb");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const http = require("http");
+const {
+    normalizeEmail,
+    isValidTaskStatus,
+    isValidRating,
+    getProjectAccessFilter
+} = require("./utils");
 const { WebSocketServer } = require("ws");
 require("dotenv").config();
 
@@ -15,7 +21,7 @@ app.use(express.json());
 
 
 const client = new MongoClient(process.env.MONGODB_URI);
-const dbName = "CampusFlowDB";
+const dbName = process.env.MONGODB_DB_NAME || "CampusFlowDB";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -208,8 +214,7 @@ app.post(
             }
 
             // Normalize email before searching MongoDB
-            const normalizedEmail =
-                email.trim().toLowerCase();
+           const normalizedEmail = normalizeEmail(email);
 
             const user =
                 await usersCollection.findOne({
@@ -742,26 +747,16 @@ app.get(
     authenticateToken,
     async (req, res) => {
         try {
-            let filter = {};
+            const filter = getProjectAccessFilter(
+    req.user.role,
+    req.user.userId
+);
 
-            if (req.user.role === "Admin") {
-                // Admin can view all projects
-                filter = {};
-            } else if (req.user.role === "Student") {
-                // Student can view only their own projects
-                filter = {
-                    createdBy: req.user.userId
-                };
-            } else if (req.user.role === "Supervisor") {
-                // Supervisor can view only projects assigned to them
-                filter = {
-                    supervisorId: req.user.userId
-                };
-            } else {
-                return res.status(403).json({
-                    message: "You are not authorised to view projects."
-                });
-            }
+if (filter === null) {
+    return res.status(403).json({
+        message: "You are not authorised to view projects."
+    });
+}
 
             const projects = await projectsCollection
                 .find(filter)
@@ -1016,13 +1011,9 @@ app.post(
             }
 
             // Validate task status
-            const allowedStatuses = [
-                "Not Started",
-                "In Progress",
-                "Completed"
-            ];
+            
 
-            if (!allowedStatuses.includes(status)) {
+            if (!isValidTaskStatus(status)) {
                 return res.status(400).json({
                     message: "Invalid task status."
                 });
@@ -1287,13 +1278,9 @@ app.put(
                 });
             }
 
-            const allowedStatuses = [
-                "Not Started",
-                "In Progress",
-                "Completed"
-            ];
+           
 
-            if (!allowedStatuses.includes(status)) {
+            if (!isValidTaskStatus(status)) {
                 return res.status(400).json({
                     message: "Invalid task status."
                 });
@@ -1560,11 +1547,7 @@ app.post(
             // Validate rating
             const numericRating = Number(rating);
 
-            if (
-                !Number.isInteger(numericRating) ||
-                numericRating < 1 ||
-                numericRating > 5
-            ) {
+            if (!isValidRating(rating)) {
                 return res.status(400).json({
                     message: "Rating must be a whole number between 1 and 5."
                 });
@@ -1958,11 +1941,7 @@ app.put(
             // Validate rating
             const numericRating = Number(rating);
 
-            if (
-                !Number.isInteger(numericRating) ||
-                numericRating < 1 ||
-                numericRating > 5
-            ) {
+            if (!isValidRating(rating)) {
                 return res.status(400).json({
                     message: "Rating must be a whole number between 1 and 5."
                 });

@@ -23,7 +23,8 @@ jobs:
           --health-retries 5
 
     env:
-      MONGODB_URI: mongodb://127.0.0.1:27017/CampusFlowDB
+      MONGODB_URI: mongodb://127.0.0.1:27017/CampusFlowTestDB
+      MONGODB_DB_NAME: CampusFlowTestDB
       JWT_SECRET: campusflow-ci-only-secret
 
     steps:
