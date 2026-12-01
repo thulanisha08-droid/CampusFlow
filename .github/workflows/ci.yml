@@ -79,3 +79,34 @@ jobs:
 
       - name: Build frontend Docker image
         run: docker build -t campusflow-frontend ./client
+
+
+  deploy:
+    name: Deploy CampusFlow to Laptop
+    needs: build-and-validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Create backend environment file
+        shell: pwsh
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          ADMIN_SETUP_KEY: ${{ secrets.ADMIN_SETUP_KEY }}
+        run: |
+          $content = @(
+            "MONGODB_URI=$env:MONGODB_URI"
+            "MONGODB_DB_NAME=CampusFlowDB"
+            "JWT_SECRET=$env:JWT_SECRET"
+            "ADMIN_SETUP_KEY=$env:ADMIN_SETUP_KEY"
+          )
+          Set-Content -Path "server/.env" -Value $content -Encoding utf8
+
+      - name: Deploy with Docker Compose
+        shell: pwsh
+        run: docker compose up -d --build
+
