@@ -2,12 +2,34 @@
 require("dotenv").config();
 
 const { MongoClient } = require("mongodb");
+const bcrypt = require("bcryptjs");
 
 const DB_NAME = process.env.MONGODB_DB_NAME || "CampusFlowDB";
 
+const DEMO_USERS = [
+    {
+        name: "CampusFlow Admin",
+        email: "admin@campusflow.com",
+        password: "ADMIN123456",
+        role: "Admin"
+    },
+    {
+        name: "CampusFlow Supervisor",
+        email: "supervisor.test@campusflow.com",
+        password: "Supervisor@123",
+        role: "Supervisor"
+    },
+    {
+        name: "Test Student",
+        email: "teststudent@campusflow.com",
+        password: "ChooseYourOwnTestPassword123!",
+        role: "Student"
+    }
+];
+
 async function main() {
     if (!process.env.MONGODB_URI) {
-        throw new Error("MONGODB_URI is missing from .env");
+        throw new Error("MONGODB_URI is missing.");
     }
 
     const client = new MongoClient(process.env.MONGODB_URI);
@@ -22,35 +44,50 @@ async function main() {
         const tasks = db.collection("tasks");
         const feedback = db.collection("feedback");
 
-        // Find your existing test accounts.
-        const admin = await users.findOne({
-            email: "admin@campusflow.com"
-        });
+        // Create demo accounts if they do not already exist.
+        const accounts = {};
 
-        const supervisor = await users.findOne({
-            email: "supervisor.test@campusflow.com"
-        });
+        for (const user of DEMO_USERS) {
+            const email = user.email.trim().toLowerCase();
 
-        const student = await users.findOne({
-            email: "teststudent@campusflow.com"
-        });
+            let existingUser = await users.findOne({ email });
 
-        // Check that all accounts exist and have the correct roles.
-        if (!admin || !supervisor || !student) {
-            throw new Error(
-                "One or more test accounts were not found. Check the emails in MongoDB."
-            );
+            if (!existingUser) {
+                const hashedPassword = await bcrypt.hash(
+                    user.password,
+                    10
+                );
+
+                const result = await users.insertOne({
+                    name: user.name,
+                    email,
+                    password: hashedPassword,
+                    role: user.role,
+                    createdAt: new Date(),
+                    updatedAt: new Date()
+                });
+
+                existingUser = await users.findOne({
+                    _id: result.insertedId
+                });
+
+                console.log(`Created ${user.role} account: ${email}`);
+            } else {
+                console.log(`Existing account found: ${email}`);
+
+                if (existingUser.role !== user.role) {
+                    throw new Error(
+                        `Incorrect role for ${email}. Expected ${user.role}.`
+                    );
+                }
+            }
+
+            accounts[user.role] = existingUser;
         }
 
-        if (
-            admin.role !== "Admin" ||
-            supervisor.role !== "Supervisor" ||
-            student.role !== "Student"
-        ) {
-            throw new Error(
-                "The test accounts do not have the expected roles. Please check MongoDB."
-            );
-        }
+        const admin = accounts.Admin;
+        const supervisor = accounts.Supervisor;
+        const student = accounts.Student;
 
         const adminId = admin._id.toString();
         const supervisorId = supervisor._id.toString();
@@ -115,7 +152,7 @@ async function main() {
             { upsert: true }
         );
 
-        // Create Supervisor feedback with sample replies.
+        // Create sample Supervisor feedback.
         await feedback.updateOne(
             {
                 projectId,
@@ -157,7 +194,7 @@ async function main() {
             { upsert: true }
         );
 
-        // Create Admin feedback.
+        // Create sample Admin feedback.
         await feedback.updateOne(
             {
                 projectId,
@@ -182,16 +219,14 @@ async function main() {
             { upsert: true }
         );
 
-        console.log("==================================");
+        console.log("\n==================================");
         console.log("CampusFlow database seeded!");
         console.log("Database:", DB_NAME);
         console.log("Admin:", admin.email);
         console.log("Supervisor:", supervisor.email);
         console.log("Student:", student.email);
-        console.log("Sample project created or already exists.");
-        console.log("Sample task created or already exists.");
-        console.log("Sample feedback created or already exists.");
-        console.log("Existing passwords were not changed.");
+        console.log("Sample project, task and feedback checked.");
+        console.log("Existing account passwords were not changed.");
         console.log("==================================");
 
     } finally {
@@ -203,4 +238,3 @@ main().catch((error) => {
     console.error("Seed failed:", error.message);
     process.exitCode = 1;
 });
-
