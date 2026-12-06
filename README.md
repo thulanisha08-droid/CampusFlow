@@ -147,6 +147,54 @@ CampusFlow uses GitHub Actions to automate the development and deployment workfl
 
 ## Repository
 
+
+## Environment Configuration
+
+The `.env` file is excluded from the repository for security reasons.
+
+After cloning the repository:
+
+1. Navigate to the `server` directory.
+2. Copy `.env.example` and rename the copy to `.env`.
+3. Configure the required environment variables:
+
+```env
+MONGODB_URI=mongodb://mongodb:27017
+MONGODB_DB_NAME=CampusFlowDB
+JWT_SECRET=your_own_secure_random_secret
+```
+
+4. Save the `.env` file.
+5. Return to the project root directory.
+
+## Run CampusFlow Using Docker
+
+Execute:
+
+```bash
+docker compose up -d --build
+```
+
+Once the containers are running, access:
+
+- Frontend: http://localhost:5173
+- Backend: http://localhost:5000
+
+To verify the containers:
+
+```bash
+docker ps
+```
+
+## Access MongoDB Using MongoDB Compass
+
+Connect using:
+
+```text
+mongodb://localhost:27018
+```
+
+Select the `CampusFlowDB` database to inspect the available collections and records.
 GitHub: [https://github.com/thulanisha08-droid/CampusFlow](https://github.com/thulanisha08-droid/CampusFlow)
 
 ## Project Author
