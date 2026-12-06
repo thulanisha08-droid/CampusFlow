@@ -1,201 +1,345 @@
 # CampusFlow – Smart Academic Project Management and Collaboration System
 
-CampusFlow is a full-stack web application designed to simplify academic project management and collaboration between students, supervisors and administrators. It provides a centralised platform for managing academic projects, tasks, feedback and real-time notifications.
+CampusFlow is a full-stack web application designed to simplify academic project management and collaboration between Students, Supervisors and Administrators.
 
-## Project Overview
+The system provides project management, task tracking, feedback management, user management and role-based access control through a centralized platform.
 
-CampusFlow aims to improve communication, organisation and project monitoring within an academic environment. The system provides role-based access to ensure that each user can access the features and information relevant to their responsibilities.
+## 1. Project Information
 
-## User Roles
+**Project Name:** CampusFlow – Smart Academic Project Management and Collaboration System
 
-- **Admin:** Manages users, supervises system activities and provides feedback.
-- **Supervisor:** Manages assigned academic projects, monitors student progress and provides feedback.
-- **Student:** Creates and manages projects, organises tasks, communicates with supervisors and responds to feedback.
+**Project Type:** Full-Stack Web Application
 
-## Main Features
+**GitHub Repository:** https://github.com/thulanisha08-droid/CampusFlow
 
-- User authentication and role-based authorisation.
-- Student registration and login.
-- Admin user management.
-- Academic project creation, viewing, updating and deletion (CRUD).
-- Task creation and management.
-- Project supervisor assignment.
-- Feedback management and replies.
-- Real-time notifications using WebSockets.
-- Secure API endpoints with JWT authentication.
+## 2. Technologies Used
+
+| Component | Technology |
+|---|---|
+| Frontend | React.js, JavaScript |
+| Backend | Node.js, Express.js |
+| Database | MongoDB |
+| Authentication | JWT |
+| Password Security | bcryptjs |
+| Real-Time Communication | WebSocket |
+| Containerization | Docker |
+| Container Management | Docker Compose |
+| Version Control | Git and GitHub |
+| CI/CD | GitHub Actions |
+
+## 3. Main System Features
+
+### Admin
+- Manage system users.
+- Manage and monitor academic projects.
+- Access administrative feedback functions.
+- View and manage system information.
+
+### Student
+- Register and log in to the system.
+- Create and manage academic projects.
+- Create and manage project tasks.
+- View supervisor and administrator feedback.
+- Reply to feedback.
+
+### Supervisor
+- Log in to the system.
+- View assigned student projects.
+- Provide feedback to students.
+- Participate in project feedback discussions.
+
+### General Features
+- JWT-based authentication.
+- Role-based access control.
+- Password hashing.
+- Project and task management.
+- Feedback and reply management.
+- Real-time communication using WebSocket.
 - MongoDB data persistence.
 
-## Technology Stack
+## 4. System Requirements
 
-| Component               | Technology                      |
-| ----------------------- | ------------------------------- |
-| Frontend                | React.js, JavaScript, HTML, CSS |
-| Backend                 | Node.js, Express.js             |
-| Database                | MongoDB                         |
-| Authentication          | JSON Web Token (JWT)            |
-| Real-time Communication | WebSocket                       |
-| Containerisation        | Docker                          |
-| Container Management    | Docker Compose                  |
-| Version Control         | Git and GitHub                  |
-| CI/CD                   | GitHub Actions                  |
+Install the following software before running CampusFlow:
 
-## System Architecture
-
-CampusFlow uses a three-tier architecture:
-
-1. **Frontend:** React.js provides the user interface.
-2. **Backend:** Node.js and Express.js handle API requests, authentication and business logic.
-3. **Database:** MongoDB stores user, project, task and feedback information.
-
-Docker Compose manages the frontend, backend and database as separate containers.
-
-## Getting Started
-
-### Prerequisites
-
-Make sure the following tools are installed:
-
-- Node.js and npm
 - Git
 - Docker Desktop
-- Visual Studio Code (recommended)
+- A modern web browser
+- Internet connection
 
-### Installation
+Make sure Docker Desktop is running before executing the Docker commands.
 
-**1. Clone the repository**
+## 5. Installation and Setup
+
+### Step 1: Clone the Repository
+
+Open a terminal and run:
 
 ```bash
 git clone https://github.com/thulanisha08-droid/CampusFlow.git
 ```
 
-**2. Navigate to the project folder**
+Navigate into the project directory:
 
 ```bash
 cd CampusFlow
 ```
 
-**3. Configure environment variables**
+### Step 2: Configure Environment Variables
 
-Create the required `.env` file inside the `server` directory.
+Create the backend environment file by copying the example file.
 
-Configure the environment variables required by the backend, including:
+For Windows PowerShell:
 
-- `MONGODB_URI`
-- `MONGODB_DB_NAME`
-- `JWT_SECRET`
-
-Use your own secure values and never commit environment files or credentials to GitHub.
-
-### Run Using Docker Compose (Recommended)
-
-From the project root directory, execute:
-
-```bash
-docker compose up -d --build
+```powershell
+Copy-Item .\server\.env.example .\server\.env
 ```
 
-Docker Compose starts the three services:
-
-| Service  | Local URL                                      |
-| -------- | ---------------------------------------------- |
-| Frontend | [http://localhost:5173](http://localhost:5173) |
-| Backend  | [http://localhost:5000](http://localhost:5000) |
-| MongoDB  | localhost:27018                                |
-
-To check running containers:
-
-```bash
-docker ps
-```
-
-To stop the application:
-
-```bash
-docker compose down
-```
-
-The MongoDB data is stored using a Docker named volume for persistence.
-
-## Running Automated Tests
-
-Backend automated tests can be executed using:
-
-```bash
-cd server
-npm test
-```
-
-The automated test suite covers API authentication, registration validation, project access, task access, feedback permissions and other security-related scenarios.
-
-## CI/CD Pipeline
-
-CampusFlow uses GitHub Actions to automate the development and deployment workflow.
-
-**Continuous Integration (CI):**
-
-- Installs project dependencies.
-- Performs frontend linting.
-- Builds the frontend.
-- Executes backend automated tests.
-- Builds Docker images.
-
-**Continuous Deployment (CD):**
-
-- Uses a self-hosted GitHub Actions runner.
-- Deploys the application to the development laptop.
-- Rebuilds and starts the services using Docker Compose after successful CI checks on the configured branch.
-
-## Repository
-
-
-## Environment Configuration
-
-The `.env` file is excluded from the repository for security reasons.
-
-After cloning the repository:
-
-1. Navigate to the `server` directory.
-2. Copy `.env.example` and rename the copy to `.env`.
-3. Configure the required environment variables:
+Open `server/.env` and configure the following variables:
 
 ```env
-MONGODB_URI=mongodb://mongodb:27017
+MONGODB_URI=mongodb://mongodb:27017/CampusFlowDB
 MONGODB_DB_NAME=CampusFlowDB
-JWT_SECRET=your_own_secure_random_secret
+JWT_SECRET=replace_with_a_long_random_secret
 ```
 
-4. Save the `.env` file.
-5. Return to the project root directory.
+Replace the JWT secret placeholder with your own long, randomly generated secret.
 
-## Run CampusFlow Using Docker
+**Important:**
+- Do not upload your actual `.env` file to GitHub.
+- Do not share your JWT secret.
+- The `.env.example` file is provided as a configuration template.
 
-Execute:
+### Step 3: Validate Docker Compose
+
+From the main CampusFlow project directory, run:
+
+```bash
+docker compose config --quiet
+```
+
+If the command returns without an error, the Docker Compose configuration is valid.
+
+### Step 4: Build and Start the Application
+
+Run:
 
 ```bash
 docker compose up -d --build
 ```
 
-Once the containers are running, access:
+Docker Compose will build and start the three services:
 
-- Frontend: http://localhost:5173
-- Backend: http://localhost:5000
+1. Frontend container
+2. Backend container
+3. MongoDB container
 
-To verify the containers:
+### Step 5: Verify the Containers
+
+Run:
 
 ```bash
-docker ps
+docker compose ps
 ```
 
-## Access MongoDB Using MongoDB Compass
+Ensure all three containers show an `Up` status.
 
-Connect using:
+### Step 6: Seed the Database
+
+Run the following command from the main project directory:
+
+```bash
+docker compose exec backend npm run seed
+```
+
+The seed program automatically creates demo accounts if they do not already exist and inserts sample project, task and feedback records.
+
+The database will be initialized with sample data for testing.
+
+**Note:** Existing accounts are not overwritten, and their passwords are not changed by the seed program.
+
+## 6. Demo Login Accounts
+
+Use the following credentials when testing a fresh installation where the seed program has created the accounts.
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@campusflow.com | ADMIN123456 |
+| Supervisor | supervisor.test@campusflow.com | Supervisor@123 |
+| Student | teststudent@campusflow.com | ChooseYourOwnTestPassword123! |
+
+**Important:** These are demonstration credentials for local testing only. Change them before using the application in a real environment.
+
+If an account already exists in the database, the seed program will not reset its password.
+
+## 7. Accessing the Application
+
+After successfully starting the containers, access CampusFlow through:
+
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| Backend | http://localhost:5000 |
+| MongoDB | mongodb://localhost:27018 |
+
+The MongoDB connection can also be accessed through MongoDB Compass using:
 
 ```text
 mongodb://localhost:27018
 ```
 
-Select the `CampusFlowDB` database to inspect the available collections and records.
-GitHub: [https://github.com/thulanisha08-droid/CampusFlow](https://github.com/thulanisha08-droid/CampusFlow)
+The database name is:
+
+```text
+CampusFlowDB
+```
+
+## 8. Running Tests
+
+To execute the backend automated tests:
+
+```bash
+cd server
+npm install
+npm test
+```
+
+The backend test suite uses Node.js test functionality.
+
+To run the tests inside the running Docker backend container:
+
+```bash
+docker compose exec backend npm test
+```
+
+## 9. Docker Management Commands
+
+**View running containers:**
+
+```bash
+docker compose ps
+```
+
+**View application logs:**
+
+```bash
+docker compose logs
+```
+
+**View backend logs:**
+
+```bash
+docker compose logs backend
+```
+
+**View frontend logs:**
+
+```bash
+docker compose logs frontend
+```
+
+**Restart the application:**
+
+```bash
+docker compose restart
+```
+
+**Stop the containers:**
+
+```bash
+docker compose down
+```
+
+The MongoDB data is stored in a Docker named volume, so stopping the containers using `docker compose down` does not remove the database data.
+
+**Important:** Avoid using `docker compose down -v` unless you intentionally want to delete the database volume and its stored data.
+
+## 10. Troubleshooting
+
+### Issue 1: Missing `.env` File
+
+If Docker reports that `server/.env` cannot be found, create it using:
+
+```powershell
+Copy-Item .\server\.env.example .\server\.env
+```
+
+Then configure the JWT secret.
+
+### Issue 2: MongoDB Connection Error
+
+Make sure the MongoDB container is running:
+
+```bash
+docker compose ps
+```
+
+If necessary, restart the application:
+
+```bash
+docker compose restart
+```
+
+Check the backend logs:
+
+```bash
+docker compose logs backend
+```
+
+### Issue 3: Invalid Email or Password
+
+For a fresh installation, run the database seed program:
+
+```bash
+docker compose exec backend npm run seed
+```
+
+Check that you are using the correct demo credentials.
+
+Remember that the seed program does not reset existing account passwords.
+
+### Issue 4: Port Already in Use
+
+If a port is already being used by another application, stop the conflicting service or configure an available port in `docker-compose.yml`.
+
+## 11. Database Storage
+
+CampusFlow uses MongoDB as its database.
+
+MongoDB runs inside a dedicated Docker container and stores its data using the `mongodb_data` Docker named volume.
+
+The database contains the following main collections:
+
+- `users`
+- `projects`
+- `tasks`
+- `feedback`
+
+The Docker volume allows database records to persist when containers are stopped and restarted.
+
+## 12. CI/CD
+
+CampusFlow uses GitHub Actions to automate development checks and build processes.
+
+The CI workflow includes:
+- Dependency installation.
+- Frontend linting.
+- Frontend production build.
+- Backend automated testing.
+- Docker image building.
+
+The project also includes a Continuous Deployment workflow using a self-hosted runner.
+
+## 13. Project Repository
+
+GitHub Repository:
+
+https://github.com/thulanisha08-droid/CampusFlow
+
+---
+
+**CampusFlow – Smart Academic Project Management and Collaboration System**
+
+Developed as part of the MAL3020 Full-Stack Development Assessment 2.
 
 ## Project Author
 
